@@ -1,1 +1,41 @@
+import random
+
+
+ordlista = ["äpple", "banan", "dator", "skola", "sommar",
+			"fönster", "cykel", "blomma", "katt", "gitarr"]
+ordet = random.choice(ordlista)
+gissade_bokstäver = set()
+
+while True:
+	try:
+		max_fel = int(input("Hur många felaktiga försök vill du ha? "))
+		if max_fel > 0:
+			break
+		print("Ange ett tal större än 0.")
+	except ValueError:
+		print("Ange ett giltigt heltal.")
+
+fel = 0
+while fel < max_fel:
+	visat_ord = " ".join(
+		bokstav if bokstav in gissade_bokstäver else "_" for bokstav in ordet
+	)
+	print(f"\nOrdet: {visat_ord}  Felaktiga försök kvar: {max_fel - fel}")
+
+	if all(bokstav in gissade_bokstäver for bokstav in ordet):
+		print("Grattis, du vann!")
+		break
+
+	gissning = input("Gissa en bokstav: ").lower().strip()
+	if len(gissning) != 1 or not gissning.isalpha():
+		print("Skriv en bokstav.")
+	elif gissning in gissade_bokstäver:
+		print("Du har redan gissat den bokstaven.")
+	else:
+		gissade_bokstäver.add(gissning)
+		if gissning not in ordet:
+			fel += 1
+			print("Fel gissat!")
+else:
+	print(f"\nDu förlorade! Ordet var {ordet}.")
 
