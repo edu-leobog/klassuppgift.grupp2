@@ -1,47 +1,83 @@
+
 import random
 
-def generate_code(svårihetsgrad):
-	nmr = list('123456')
-	if svårihetsgrad == 1:
-		return random.sample(nmr, 4)
-	else:
-		return [random.choice(nmr) for x in range(4)]
-
-def get_feedback(kod, gissning):
-	kodkopia = kod[:]
-	gisskopia = gissning[:]
-	rätt = 0
-	fel = 0
+def gen_koden(svårihetsgrad):
+    nmr = list('123456')
+    if svårihetsgrad == 1:
+        return random.sample(nmr, 4)
+    else:
+        return [random.choice(nmr) for x in range(4)]
 
 
-	for i in range(4):
-		if gisskopia[i] == kodkopia[i]:
-			rätt += 1
-			kodkopia[i] = gisskopia[i] = None
+def återkoppling(kod, gissning):
+    kodkopia = kod[:]
+    gisskopia = gissning[:]
+    rätt = 0
+    fel = 0
 
-    
-	for i in range(4):
-		if gisskopia[i] is not None and gisskopia[i] in kodkopia:
-			fel += 1
-			kodkopia[kodkopia.index(gisskopia[i])] = None
-	return rätt, fel
+    for i in range(4):
+        if gisskopia[i] == kodkopia[i]:
+            rätt += 1
+            kodkopia[i] = gisskopia[i] = None
 
-def main():
-	print("Datorn kommer att slumpa fram en kod på fyra siffror mellan 1 och 6.")
-	print("Du ska försöka gissa denna kods siffror på max 12 drag.")
-	print("Efter respektive gissning så kommer du att få en respons:")
-	print("För varje gissad korrekt siffra på korrekt plats i koden: \u2714\uFE0F")
-	print("För varje gissad korrekt siffra på fel plats i koden: \u25A1")
-	print("För de siffror som inte finns med i koden ges ingen markering.\n")
-	print("Exempel: om den slumpade koden är 2315\noch du gissar 3165\nså blir responsen \u2714\u2714\u25A1\u25A1\n")
-	print("Du får välja mellan två svårighetsnivåer:")
-	print("Lättare nivå: Alla siffror är garanterat olika")
-	print("Svårare nivå: Det kan finnas upprepningar av en eller flera siffror\n")
-	while True:
-		try:
-			svårihetsgrad = int(input("Ange önskad nivå: lättare (1), svårare (2) -> "))
-			if svårihetsgrad in (1, 2):
-				break
-		except ValueError:
-			pass
-		print("Felaktigt val. Ange 1 eller 2.")
+    for i in range(4):
+        if gisskopia[i] is not None and gisskopia[i] in kodkopia:
+            fel += 1
+            kodkopia[kodkopia.index(gisskopia[i])] = None
+
+    return rätt, fel
+
+
+def spelet():
+    print("Datorn kommer att slumpa fram en kod på fyra siffror mellan 1 och 6.")
+    print("Du ska försöka gissa denna kods siffror på max 12 drag.")
+    print("Efter respektive gissning så kommer du att få en respons:")
+    print("För varje gissad korrekt siffra på korrekt plats i koden: ✔️")
+    print("För varje gissad korrekt siffra på fel plats i koden: □")
+    print("För de siffror som inte finns med i koden ges ingen markering.\n")
+
+    print("Exempel: om den slumpade koden är 2315")
+    print("och du gissar 3165")
+    print("så blir responsen ✔✔□□\n")
+
+    print("Du får välja mellan två svårighetsnivåer:")
+    print("Lättare nivå: Alla siffror är garanterat olika")
+    print("Svårare nivå: Det kan finnas upprepningar av en eller flera siffror\n")
+
+    while True:
+        try:
+            svårihetsgrad = int(input("Ange önskad nivå: lättare (1), svårare (2) -> "))
+            if svårihetsgrad in [1, 2]:
+                break
+        except ValueError:
+            pass
+
+        print("Felaktigt val. Ange 1 eller 2.")
+
+    kod = gen_koden(svårihetsgrad)
+    drag = 0
+
+    while drag < 12:
+        gissning = input("Ange din gissning (fyra siffror mellan 1 och 6): ")
+
+        if len(gissning) != 4 or not all(c in '123456' for c in gissning):
+            print("Felaktig gissning. Ange fyra siffror mellan 1 och 6.")
+            continue
+
+        gissning_lista = list(gissning)
+        rätt, fel = återkoppling(kod, gissning_lista)
+
+        drag += 1
+
+        print(f"Respons: {'✔' * rätt}{'□' * fel}")
+        print(f"Drag kvar: {12 - drag}")
+
+        if rätt == 4:
+            print(f"Grattis! Du gissade koden {''.join(kod)} på {drag} drag.")
+            break
+
+    if drag == 12 and rätt != 4:
+        print(f"Tyvärr, du har slut på drag. Koden var {''.join(kod)}.")
+
+
+spelet()
